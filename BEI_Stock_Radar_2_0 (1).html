@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220"><meta name="description" content="BEI Stock Radar 2.0 - pemindai momentum saham Indonesia">
+<title>BEI Stock Radar 2.0</title>
+<style>
+:root{--bg:#08111f;--panel:#111e31;--panel2:#172740;--line:#293c57;--txt:#eef5ff;--muted:#9aacc4;--green:#35d6a1;--red:#ff7180;--yellow:#f4c96b;--blue:#78adff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:18px 15px;background:linear-gradient(130deg,#142a48,#0b1423);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1100px;margin:auto}h1{font-size:21px;margin:0 0 4px}.sub{font-size:11px;color:var(--muted);letter-spacing:.6px}
+main{max-width:1100px;margin:auto;padding:14px 12px 40px}.status{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12px;margin-bottom:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);flex:none}.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px}.num{font-size:24px;font-weight:800}.label{font-size:10px;color:var(--muted);margin-top:3px}
+h2{font-size:14px;margin:19px 0 9px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+label{font-size:10px;color:var(--muted);display:block;margin-bottom:5px}input,select,button,textarea{font:inherit}input,textarea{width:100%;background:#0b1729;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px}button{border:0;border-radius:9px;padding:11px 13px;background:#2868c4;color:white;font-weight:700;cursor:pointer}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:11px}table{width:100%;border-collapse:collapse;min-width:680px;background:var(--panel)}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}th{color:var(--muted);background:#14243b}tr:last-child td{border:0}.up{color:var(--green)}.down{color:var(--red)}.tag{padding:4px 7px;border-radius:6px;font-size:9px;font-weight:800;background:#26364e}.early{color:var(--yellow)}.confirm{color:var(--green)}.momentum{color:var(--blue)}.empty{text-align:center;padding:22px;color:var(--muted)}
+.note{font-size:11px;line-height:1.55;color:var(--muted)}details{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:10px}summary{font-weight:700;cursor:pointer}.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:10px}.plan{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}.plan b{font-size:13px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.metric{background:#0c182a;border-radius:8px;padding:9px}.metric strong{display:block;margin-top:4px}
+@media(min-width:700px){.controls{grid-template-columns:repeat(4,minmax(0,1fr))}.card{padding:16px}.num{font-size:28px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>◈ BEI STOCK RADAR 2.0</h1><div class="sub">MOMENTUM SCANNER · INDONESIA · TANPA LOGIN SEKURITAS</div></div></header>
+<main>
+<div class="status"><span class="dot" id="dot"></span><span id="feedStatus">Belum mengambil data. Tekan MULAI SCAN untuk mencoba feed publik.</span></div>
+<div class="cards"><div class="card"><div class="num" id="candidateCount">0</div><div class="label">KANDIDAT</div></div><div class="card"><div class="num" id="confirmCount">0</div><div class="label">KONFIRMASI VOLUME</div></div><div class="card"><div class="num" id="momentumCount">0</div><div class="label">MOMENTUM</div></div></div>
+<h2>Pengaturan scanner</h2>
+<section class="panel"><div class="controls">
+<div><label>Harga minimum (Rp)</label><input id="minPrice" type="number" value="50"></div>
+<div><label>Harga maksimum (Rp)</label><input id="maxPrice" type="number" value="300"></div>
+<div><label>Volume 5 menit minimum (lot)</label><input id="minLots" type="number" value="500"></div>
+<div><label>Kenaikan volume vs rata-rata 30m (%)</label><input id="volGrowth" type="number" value="30"></div>
+<div><label>Target profit (%)</label><input id="target" type="number" value="4"></div>
+<div><label>Stop loss (%)</label><input id="stop" type="number" value="2"></div>
+<div><label>Modal simulasi (Rp)</label><input id="capital" type="number" value="5000000"></div>
+<div><label>Interval scan otomatis (detik)</label><input id="interval" type="number" value="60" min="30"></div>
+</div>
+<div style="margin-top:11px"><label>Daftar ticker (pisahkan koma; gunakan kode saham BEI)</label><textarea id="tickers" rows="3">BBCA,BBRI,BMRI,BBNI,TLKM,ASII,ANTM,BRPT,MDKA,ADRO,PTBA,ITMG,MEDC,PGAS,INCO,UNTR,ICBP,INDF,KLBF,AMRT,ACES,MIKA,HEAL,JPFA,CPIN,ERAA,GOTO,BUKA,EMTK,SCMA,ISAT,EXCL,INKP,SMGR,INTP,CTRA,BSDE,SMRA,PWON,BRIS,ARTO,BBTN,PNLF,ELSA,AKRA,ESSA,HRUM,DOID,DEWA,BUMI,KOTA,BAPA,MSIN</textarea></div>
+<div class="actions"><button id="scanBtn">MULAI SCAN</button><button class="secondary" id="autoBtn">Aktifkan auto-scan</button><button class="secondary" id="stopBtn">Hentikan</button><button class="secondary" id="demoBtn">Data demo</button><button class="secondary" id="csvBtn">Impor CSV</button><input id="csvFile" type="file" accept=".csv,text/csv" hidden></div>
+</section>
+<h2>Hasil deteksi</h2><div class="tablewrap"><table><thead><tr><th>Saham</th><th>Harga terakhir</th><th>Perubahan</th><th>Vol 5m (lot)</th><th>Vs rata-rata 30m</th><th>Sinyal</th><th>Waktu data</th></tr></thead><tbody id="results"><tr><td colspan="7" class="empty">Belum ada data.</td></tr></tbody></table></div>
+<div class="plans" id="plans"></div>
+<details><summary>Penting: sumber data dan batasan</summary>
+<p class="note">Feed harga dicoba melalui Yahoo Finance Chart API dengan simbol .JK dan proxy publik cors.dev agar browser dapat membaca respons. Ini bukan feed resmi BEI, tidak dijamin real-time, dapat tertunda, dibatasi, atau gagal sewaktu-waktu. Proxy pihak ketiga juga bukan layanan yang kami kendalikan.</p>
+<p class="note"><b>Data yang dapat dihitung:</b> harga candle, perubahan terhadap penutupan sebelumnya, dan estimasi volume candle 1 menit yang dijumlahkan menjadi 5 menit. Pertumbuhan volume dibandingkan rata-rata candle 5 menit sebelumnya.</p>
+<p class="note"><b>Data yang tidak tersedia dari feed ini:</b> order book, running trade per transaksi, frekuensi transaksi sesungguhnya, serta HAKA/HAKI. Karena itu aplikasi tidak akan mengarang sinyal HAKA atau menyebut data ini real-time. Sinyal MOMENTUM adalah penilaian harga-volume, bukan konfirmasi bandar.</p>
+</details>
+<details><summary>Impor CSV manual</summary><p class="note">Header: ticker,price,changePct,volumeGrowth,lot5m. Opsional: timestamp. Volume dalam lot. CSV berguna jika kamu memiliki data dari sumber lain.</p></details>
+<p class="note" style="margin-top:14px">Gunakan sebagai radar awal, bukan perintah beli otomatis. Periksa chart, spread, antrean bid/offer, likuiditas, dan kondisi pasar sebelum transaksi. Trade plan adalah simulasi dan belum memasukkan fee broker.</p>
+</main>
+<script>
+let rows=[],timer=null,busy=false;
+const $=id=>document.getElementById(id), n=id=>Number($(id).value)||0;
+const fmt=x=>Math.round(x).toLocaleString('id-ID');
+const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function status(msg,kind=''){ $('feedStatus').textContent=msg;$('dot').className='dot '+kind; }
+function render(data){
+ rows=data;let early=data.filter(x=>x.signal==='EARLY').length,conf=data.filter(x=>x.signal==='CONFIRMED').length,mom=data.filter(x=>x.signal==='MOMENTUM').length;
+ $('candidateCount').textContent=data.length;$('confirmCount').textContent=conf;$('momentumCount').textContent=mom;
+ $('results').innerHTML=data.length?data.map(s=>`<tr><td><b>${safe(s.ticker)}</b></td><td>Rp${fmt(s.price)}</td><td class="${s.changePct>=0?'up':'down'}">${s.changePct.toFixed(2)}%</td><td>${fmt(s.lot5m)}</td><td>${s.volumeGrowth.toFixed(0)}%</td><td><span class="tag ${s.signal.toLowerCase()}">${s.signal}</span></td><td>${safe(s.time||'-')}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Tidak ada saham yang lolos filter. Bisa jadi data feed tidak tersedia atau tidak memenuhi kriteria.</td></tr>';
+ $('plans').innerHTML=data.filter(x=>x.signal!=='EARLY').slice(0,12).map(plan).join('');
+}
+function plan(s){let entry=s.price,tp=Math.round(entry*(1+n('target')/100)),sl=Math.round(entry*(1-n('stop')/100)),lots=Math.floor(n('capital')/(entry*100)),value=lots*entry*100;return `<div class="plan"><b>${safe(s.ticker)} · ${s.signal}</b><div class="metrics"><div class="metric"><label>ENTRY indikatif</label><strong>Rp${fmt(entry)}</strong></div><div class="metric"><label>TAKE PROFIT</label><strong class="up">Rp${fmt(tp)}</strong></div><div class="metric"><label>STOP LOSS</label><strong class="down">Rp${fmt(sl)}</strong></div><div class="metric"><label>ESTIMASI LOT / NOMINAL</label><strong>${fmt(lots)} lot · Rp${fmt(value)}</strong></div></div></div>`}
+async function getChart(ticker){
+ const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ticker+'.JK')+'?range=1d&interval=1m';
+ const res=await fetch('https://proxy.cors.dev/'+url,{cache:'no-store'});
+ if(!res.ok)throw new Error('HTTP '+res.status);
+ const j=await res.json(),r=j.chart&&j.chart.result&&j.chart.result[0];if(!r)throw new Error('Data kosong');
+ const q=r.indicators.quote[0],cl=q.close||[],vol=q.volume||[],ts=r.timestamp||[],valid=[];
+ for(let i=0;i<cl.length;i++)if(cl[i]!=null&&vol[i]!=null)valid.push({close:cl[i],vol:vol[i],ts:ts[i]});
+ if(valid.length<7)throw new Error('Candle intraday tidak cukup');
+ const last=valid[valid.length-1],prev=valid[valid.length-2],prevClose=r.meta.chartPreviousClose||r.meta.previousClose||valid[0].close;
+ const last5=valid.slice(-5),hist=valid.slice(-35,-5);
+ const lot5m=last5.reduce((a,x)=>a+x.vol,0)/100;
+ const chunks=[];for(let i=0;i+4<hist.length;i+=5)chunks.push(hist.slice(i,i+5).reduce((a,x)=>a+x.vol,0)/100);
+ const avg=chunks.length?chunks.reduce((a,b)=>a+b,0)/chunks.length:0;
+ const growth=avg?((lot5m/avg)-1)*100:0,change=((last.close/prevClose)-1)*100;
+ return {ticker,price:last.close,changePct:change,lot5m,volumeGrowth:growth,time:new Date(last.ts*1000).toLocaleTimeString('id-ID'),signal:'EARLY'};
+}
+async function scan(){
+ if(busy)return;busy=true;$('scanBtn').disabled=true;status('Mengambil candle intraday dari feed publik…');
+ try{
+  const tickers=[...new Set($('tickers').value.toUpperCase().split(/[,\s]+/).map(x=>x.trim()).filter(x=>/^[A-Z0-9]{3,5}$/.test(x)))];
+  let got=[],fails=0;const batch=5;
+  for(let i=0;i<tickers.length;i+=batch){
+   const part=await Promise.all(tickers.slice(i,i+batch).map(async t=>{try{return await getChart(t)}catch(e){fails++;return null}}));
+   got.push(...part.filter(Boolean));status(`Memindai ${Math.min(i+batch,tickers.length)}/${tickers.length} ticker · data masuk ${got.length}`);
+  }
+  const min=n('minPrice'),max=n('maxPrice'),minLots=n('minLots'),minGrowth=n('volGrowth');
+  let out=got.filter(s=>s.price>=min&&s.price<=max&&s.changePct>0&&s.lot5m>=minLots&&s.volumeGrowth>=minGrowth)
+   .map(s=>({...s,signal:(s.volumeGrowth>=minGrowth*2&&s.changePct>=1)?'MOMENTUM':'CONFIRMED'}))
+   .sort((a,b)=>(b.volumeGrowth+b.changePct*3)-(a.volumeGrowth+a.changePct*3));
+  let early=got.filter(s=>s.price>=min&&s.price<=max&&s.changePct>0&&!out.some(x=>x.ticker===s.ticker)).map(s=>({...s,signal:'EARLY'}));
+  render([...out,...early].sort((a,b)=>(({MOMENTUM:0,CONFIRMED:1,EARLY:2}[a.signal])-({MOMENTUM:0,CONFIRMED:1,EARLY:2}[b.signal]))||(b.volumeGrowth-a.volumeGrowth)));
+  const stamp=new Date().toLocaleTimeString('id-ID');status(`Selesai ${stamp} · ${got.length} ticker terbaca · ${fails} gagal/tidak tersedia. Feed publik dapat tertunda.`,got.length?'ok':'bad');
+ }catch(e){status('Gagal mengambil feed: '+e.message,'bad')}
+ finally{busy=false;$('scanBtn').disabled=false}
+}
+function demo(){const d=[['BUMI',150,2.7,58,1450],['KOTA',91,3.2,82,1750],['MSIN',107,.9,41,690],['GOTO',68,1.5,36,820],['BAPA',119,-.8,22,300]].map(a=>({ticker:a[0],price:a[1],changePct:a[2],volumeGrowth:a[3],lot5m:a[4],time:'DEMO',signal:a[3]>70?'MOMENTUM':a[2]>0?'CONFIRMED':'EARLY'}));render(d);status('MODE DEMO — bukan data pasar aktual','')}
+$('scanBtn').onclick=scan;$('demoBtn').onclick=demo;$('autoBtn').onclick=()=>{if(timer)clearInterval(timer);let sec=Math.max(30,n('interval'));timer=setInterval(scan,sec*1000);scan();status('Auto-scan aktif setiap '+sec+' detik.','ok')};$('stopBtn').onclick=()=>{if(timer)clearInterval(timer);timer=null;status('Auto-scan dihentikan.','')};
+$('csvBtn').onclick=()=>$('csvFile').click();
+$('csvFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).trim().split(/\r?\n/),h=lines.shift().split(',').map(x=>x.trim());let d=lines.map(line=>{let v=line.split(','),o={};h.forEach((k,i)=>o[k]=v[i]);return {ticker:o.ticker,price:+o.price,changePct:+o.changePct,volumeGrowth:+o.volumeGrowth,lot5m:+o.lot5m,time:o.timestamp||'CSV',signal:(+o.changePct>0&&+o.volumeGrowth>=n('volGrowth')&&+o.lot5m>=n('minLots'))?'CONFIRMED':'EARLY'}}).filter(x=>x.ticker&&Number.isFinite(x.price));render(d);status('DATA CSV — waktu mengikuti file','')};
+</script></body></html>
