@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="BEI Stock Radar - screener saham momentum Indonesia">
+<link rel="manifest" href="manifest.webmanifest">
+<title>BEI Stock Radar</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18253b;--line:#293951;--txt:#edf3fc;--muted:#93a4ba;--green:#2dd4a0;--red:#ff6b78;--yellow:#f7c96b;--blue:#72a9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:20px 16px 14px;background:linear-gradient(135deg,#14243b,#101827);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.wrap{max-width:980px;margin:auto}h1{font-size:21px;margin:0 0 5px;letter-spacing:.3px}.sub{font-size:12px;color:var(--muted)}
+main{max-width:980px;margin:auto;padding:15px 13px 40px}.status{display:flex;align-items:center;gap:8px;margin:12px 0;color:var(--yellow);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}.num{font-size:24px;font-weight:750}.label{font-size:11px;color:var(--muted);margin-top:3px}
+h2{font-size:15px;margin:20px 0 10px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px}input,select,button{font:inherit}input,select{width:100%;background:#0d1728;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:11px}
+button{border:0;border-radius:10px;padding:12px 14px;background:#2865bd;color:white;font-weight:700;cursor:pointer}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:590px;background:var(--panel)}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}th{color:var(--muted);font-weight:600;background:#142137}tr:last-child td{border:0}.up{color:var(--green)}.down{color:var(--red)}.tag{padding:4px 7px;border-radius:7px;font-size:10px;font-weight:700;background:#26354b}.tag.early{color:var(--yellow)}.tag.confirm{color:var(--green)}.tag.momentum{color:var(--blue)}
+.note{font-size:11px;line-height:1.55;color:var(--muted)}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}summary{font-weight:650;cursor:pointer}.hidden{display:none}
+@media(min-width:700px){.controls{grid-template-columns:repeat(4,minmax(0,1fr))}.cards{gap:13px}.card{padding:17px}.num{font-size:28px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>◈ BEI STOCK RADAR</h1><div class="sub">MOMENTUM SCANNER · BURSA EFEK INDONESIA</div></div></header>
+<main>
+<div class="status"><span class="dot"></span><span id="feedStatus">MODE DEMO — belum terhubung ke data pasar</span></div>
+<div class="cards">
+ <div class="card"><div class="num" id="candidateCount">0</div><div class="label">Kandidat</div></div>
+ <div class="card"><div class="num" id="confirmCount">0</div><div class="label">Terkonfirmasi</div></div>
+ <div class="card"><div class="num" id="momentumCount">0</div><div class="label">Momentum</div></div>
+</div>
+<h2>Pengaturan scanner</h2>
+<section class="panel">
+<div class="controls">
+ <div><label>Harga minimum (Rp)</label><input id="minPrice" type="number" value="50"></div>
+ <div><label>Harga maksimum (Rp)</label><input id="maxPrice" type="number" value="300"></div>
+ <div><label>Volume naik minimum (%)</label><input id="volGrowth" type="number" value="30"></div>
+ <div><label>Perubahan harga minimum (%)</label><input id="minChange" type="number" value="0"></div>
+ <div><label>Volume transaksi 5 menit (lot)</label><input id="minLots" type="number" value="500"></div>
+ <div><label>Frekuensi 5 menit</label><input id="minFreq" type="number" value="50"></div>
+ <div><label>Modal simulasi (Rp)</label><input id="capital" type="number" value="5000000"></div>
+ <div><label>Target profit (%)</label><input id="target" type="number" value="4"></div>
+ <div><label>Stop loss (%)</label><input id="stop" type="number" value="2"></div>
+</div>
+<div class="actions"><button id="scanBtn">Jalankan scanner</button><button class="secondary" id="demoBtn">Muat data demo</button><button class="secondary" id="csvBtn">Impor CSV</button><input id="csvFile" type="file" accept=".csv,text/csv" class="hidden"></div>
+</section>
+<h2>Hasil deteksi</h2>
+<div class="tablewrap"><table><thead><tr><th>Saham</th><th>Harga</th><th>Chg%</th><th>Vol growth</th><th>Lot 5m</th><th>Frekuensi</th><th>Sinyal</th></tr></thead><tbody id="results"><tr><td colspan="7" class="empty">Belum ada data. Muat demo atau impor CSV.</td></tr></tbody></table></div>
+<div id="plans"></div>
+<details><summary>Format CSV yang didukung</summary>
+<p class="note">Unggah file CSV dengan kolom berikut (header wajib): <b>ticker,price,changePct,volumeGrowth,lot5m,freq5m</b>. Opsional: <b>hakaVol,hakiVol,hakaFreq,hakiFreq</b>. Angka harus berupa angka tanpa pemisah ribuan. Screener menghitung sinyal dari data yang Anda masukkan; aplikasi ini belum mengambil data pasar otomatis.</p>
+<p class="note">Contoh baris: BUMI,150,2.7,45,1200,88,850,500,60,32</p>
+</details>
+<details><summary>Aturan sinyal</summary>
+<p class="note"><b>EARLY:</b> harga naik dan volume mulai meningkat. <b>CONFIRMED:</b> memenuhi seluruh filter volume, lot, dan frekuensi. <b>MOMENTUM:</b> confirmed ditambah dominasi HAKA bila kolom HAKA/HAKI tersedia. Sinyal bukan jaminan harga akan naik.</p>
+</details>
+<p class="note" style="margin-top:16px">Peringatan: data demo hanya untuk menguji aplikasi, bukan harga aktual. Data gratis dapat tertunda atau dibatasi. Jangan gunakan sinyal tanpa memeriksa chart, likuiditas, spread, dan kondisi pasar. Trade plan adalah simulasi, bukan rekomendasi transaksi.</p>
+</main>
+<script>
+let stocks=[];
+const $=id=>document.getElementById(id);
+const demo=[
+ {ticker:"BUMI",price:150,changePct:2.7,volumeGrowth:58,lot5m:1450,freq5m:96,hakaVol:920,hakiVol:410,hakaFreq:64,hakiFreq:29},
+ {ticker:"GOTO",price:68,changePct:1.5,volumeGrowth:36,lot5m:820,freq5m:73,hakaVol:470,hakiVol:510,hakaFreq:35,hakiFreq:38},
+ {ticker:"KOTA",price:91,changePct:3.2,volumeGrowth:82,lot5m:1750,freq5m:130,hakaVol:1200,hakiVol:360,hakaFreq:88,hakiFreq:24},
+ {ticker:"BAPA",price:119,changePct:-0.8,volumeGrowth:22,lot5m:300,freq5m:26,hakaVol:100,hakiVol:220,hakaFreq:8,hakiFreq:18},
+ {ticker:"MSIN",price:107,changePct:0.9,volumeGrowth:41,lot5m:690,freq5m:61,hakaVol:390,hakiVol:280,hakaFreq:42,hakiFreq:31}
+];
+function num(id){return Number($(id).value)||0}
+function scan(){
+ const min=num("minPrice"),max=num("maxPrice"),vg=num("volGrowth"),mc=num("minChange"),lots=num("minLots"),freq=num("minFreq");
+ let rows=stocks.filter(s=>s.price>=min&&s.price<=max&&s.changePct>mc&&s.volumeGrowth>=vg&&s.lot5m>=lots&&s.freq5m>=freq)
+ .map(s=>{let flow=s.hakaVol!=null&&s.hakiVol!=null&&s.hakaFreq!=null&&s.hakiFreq!=null;
+ let strong=flow&&s.hakaVol>s.hakiVol&&s.hakaFreq>s.hakiFreq;
+ let score=(s.changePct>0?1:0)+(s.volumeGrowth>=vg?1:0)+(s.lot5m>=lots?1:0)+(s.freq5m>=freq?1:0)+(strong?2:0);
+ return {...s,strong,score,signal:strong?"MOMENTUM":"CONFIRMED"};});
+ // Early candidates are positive movers with rising volume, even if not all activity filters pass.
+ let early=stocks.filter(s=>s.price>=min&&s.price<=max&&s.changePct>mc&&s.volumeGrowth>=vg&&!rows.some(r=>r.ticker===s.ticker)).map(s=>({...s,signal:"EARLY",score:2}));
+ rows=[...rows,...early].sort((a,b)=>b.score-a.score);
+ $("candidateCount").textContent=rows.length;$("confirmCount").textContent=rows.filter(x=>x.signal!=="EARLY").length;$("momentumCount").textContent=rows.filter(x=>x.signal==="MOMENTUM").length;
+ $("results").innerHTML=rows.length?rows.map(s=>`<tr><td><b>${safe(s.ticker)}</b></td><td>Rp${fmt(s.price)}</td><td class="${s.changePct>=0?'up':'down'}">${s.changePct.toFixed(2)}%</td><td>${s.volumeGrowth}%</td><td>${fmt(s.lot5m)}</td><td>${fmt(s.freq5m)}</td><td><span class="tag ${s.signal.toLowerCase()}">${s.signal}</span></td></tr>`).join(""):'<tr><td colspan="7" class="empty">Tidak ada saham yang memenuhi filter.</td></tr>';
+ $("plans").innerHTML=rows.filter(x=>x.signal!=="EARLY").slice(0,8).map(s=>plan(s)).join("");
+}
+function plan(s){let entry=s.price, tp=Math.round(entry*(1+num("target")/100)), sl=Math.round(entry*(1-num("stop")/100));let budget=num("capital"),lot=Math.floor(budget/(entry*100));let value=lot*entry*100;return `<section class="panel" style="margin-top:10px"><b>${safe(s.ticker)} · ${s.signal}</b><div class="controls" style="margin-top:10px"><div><label>Entry indikatif</label><b>Rp${fmt(entry)}</b></div><div><label>Target profit</label><b class="up">Rp${fmt(tp)}</b></div><div><label>Stop loss</label><b class="down">Rp${fmt(sl)}</b></div><div><label>Estimasi lot / nominal</label><b>${fmt(lot)} lot · Rp${fmt(value)}</b></div></div></section>`}
+function fmt(n){return Math.round(n).toLocaleString("id-ID")}function safe(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("scanBtn").onclick=scan;
+$("demoBtn").onclick=()=>{stocks=demo.map(x=>({...x}));$("feedStatus").textContent="MODE DEMO — data contoh, bukan harga pasar";scan()};
+$("csvBtn").onclick=()=>$("csvFile").click();
+$("csvFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;let lines=(await f.text()).trim().split(/\r?\n/);let headers=lines.shift().split(",").map(x=>x.trim());stocks=lines.map(line=>{let v=line.split(",");let o={};headers.forEach((h,i)=>o[h]=v[i]);["price","changePct","volumeGrowth","lot5m","freq5m","hakaVol","hakiVol","hakaFreq","hakiFreq"].forEach(k=>{if(o[k]!==undefined&&o[k]!=="")o[k]=Number(o[k])});return o}).filter(x=>x.ticker&&Number.isFinite(x.price));$("feedStatus").textContent="DATA IMPOR CSV — waktu pembaruan mengikuti file";scan();};
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
